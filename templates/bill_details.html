@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Bill Details - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Bill Details</h2>
+        <p class="text-muted mb-0">View complete bill information</p>
+    </div>
+    <div>
+        <a href="{{ url_for('print_bill', id=bill.id) }}" class="btn btn-primary">
+            <i class="fas fa-print"></i> Print PDF
+        </a>
+        <a href="{{ url_for('bills') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Bill Information</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td><strong>Bill Number:</strong></td>
+                        <td>{{ bill.bill_number }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Patient Name:</strong></td>
+                        <td>{{ bill.patient.name }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Patient ID:</strong></td>
+                        <td>{{ bill.patient.patient_id }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Date:</strong></td>
+                        <td>{{ bill.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Status:</strong></td>
+                        <td>
+                            <span class="badge bg-{% if bill.status == 'Paid' %}success{% else %}warning{% endif %}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        
+        <div class="card mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-list"></i> Bill Details</h5>
+            </div>
+            <div class="card-body">
+                <h6>Services:</h6>
+                <p>{{ bill.services or 'No services listed' }}</p>
+                
+                <h6>Medicines:</h6>
+                <p>{{ bill.medicines or 'No medicines listed' }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Payment Summary</h5>
+            </div>
+            <div class="card-body">
+                <table class="table table-borderless">
+                    <tr>
+                        <td>Service Charges:</td>
+                        <td class="text-end">₹{{ "%.2f"|format(bill.total_amount - bill.room_charges - (bill.medicines and float(bill.medicines) or 0)) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Room Charges:</td>
+                        <td class="text-end">₹{{ "%.2f"|format(bill.room_charges) }}</td>
+                    </tr>
+                    <tr>
+                        <td>Medicine Charges:</td>
+                        <td class="text-end">₹{{ bill.medicines or '0' }}</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Subtotal:</strong></td>
+                        <td class="text-end"><strong>₹{{ "%.2f"|format(bill.total_amount) }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td>Discount:</td>
+                        <td class="text-end">- ₹{{ "%.2f"|format(bill.discount) }}</td>
+                    </tr>
+                    <tr>
+                        <td>GST (18%):</td>
+                        <td class="text-end">₹{{ "%.2f"|format(bill.gst) }}</td>
+                    </tr>
+                    <tr class="table-success">
+                        <td><strong>Total Amount:</strong></td>
+                        <td class="text-end"><strong>₹{{ "%.2f"|format(bill.final_amount) }}</strong></td>
+                    </tr>
+                </table>
+                
+                {% if bill.status == 'Pending' %}
+                <a href="{{ url_for('pay_bill', id=bill.id) }}" class="btn btn-success w-100">
+                    <i class="fas fa-check-circle"></i> Mark as Paid
+                </a>
+                {% else %}
+                <div class="alert alert-success">
+                    <i class="fas fa-check-circle"></i> Payment Completed
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

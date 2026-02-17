@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Add Lab Test - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Add Lab Test</h2>
+        <p class="text-muted mb-0">Add new laboratory test</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_lab_test') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Test Name *</label>
+                    <input type="text" class="form-control" name="test_name" required>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Category</label>
+                    <input type="text" class="form-control" name="category" placeholder="e.g., Hematology, Pathology">
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Charges *</label>
+                <input type="number" class="form-control" name="charges" required>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Test
+                </button>
+                <a href="{{ url_for('lab_tests') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

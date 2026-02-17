@@ -1,0 +1,174 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Dashboard</h2>
+        <p class="text-muted mb-0">Welcome back, {{ current_user.name }}!</p>
+    </div>
+    <div>
+        <span class="badge bg-primary fs-6">
+            <i class="fas fa-user"></i> {{ current_user.role|title }}
+        </span>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ stats.total_patients }}</div>
+                    <div class="label">Total Patients</div>
+                </div>
+                <div class="icon" style="background: rgba(52, 152, 219, 0.1); color: #3498db;">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ stats.total_doctors }}</div>
+                    <div class="label">Total Doctors</div>
+                </div>
+                <div class="icon" style="background: rgba(39, 174, 96, 0.1); color: #27ae60;">
+                    <i class="fas fa-user-md"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">{{ stats.today_appointments }}</div>
+                    <div class="label">Today's Appointments</div>
+                </div>
+                <div class="icon" style="background: rgba(243, 156, 18, 0.1); color: #f39c12;">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="stat-card">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <div class="number">₹{{ "%.2f"|format(stats.total_revenue) }}</div>
+                    <div class="label">Total Revenue</div>
+                </div>
+                <div class="icon" style="background: rgba(155, 89, 182, 0.1); color: #9b59b6;">
+                    <i class="fas fa-rupee-sign"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="fas fa-bolt text-warning"></i> Quick Actions
+                </h5>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('add_patient') }}" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add Patient
+                    </a>
+                    <a href="{{ url_for('add_appointment') }}" class="btn btn-success">
+                        <i class="fas fa-calendar-plus"></i> Book Appointment
+                    </a>
+                    <a href="{{ url_for('add_bill') }}" class="btn btn-info">
+                        <i class="fas fa-file-invoice"></i> Generate Bill
+                    </a>
+                    <a href="{{ url_for('add_discharge') }}" class="btn btn-warning">
+                        <i class="fas fa-user-check"></i> Discharge Patient
+                    </a>
+                    <a href="{{ url_for('daily_report') }}" class="btn btn-secondary">
+                        <i class="fas fa-chart-line"></i> Daily Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="fas fa-chart-pie text-primary"></i> System Overview
+                </h5>
+                <table class="table table-borderless">
+                    <tr>
+                        <td><i class="fas fa-user-injured text-info"></i> Patients</td>
+                        <td class="text-end"><strong>{{ stats.total_patients }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user-md text-success"></i> Doctors</td>
+                        <td class="text-end"><strong>{{ stats.total_doctors }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-calendar-check text-warning"></i> Today's Appointments</td>
+                        <td class="text-end"><strong>{{ stats.today_appointments }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user-plus text-primary"></i> Today's Admissions</td>
+                        <td class="text-end"><strong>{{ stats.today_admissions }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title mb-3">
+                    <i class="fas fa-info-circle text-info"></i> Hospital Information
+                </h5>
+                <table class="table table-borderless">
+                    <tr>
+                        <td><i class="fas fa-hospital text-danger"></i> Hospital Name</td>
+                        <td class="text-end"><strong>City General Hospital</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-clock text-secondary"></i> Current Time</td>
+                        <td class="text-end"><strong id="currentTime"></strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-calendar text-primary"></i> Today's Date</td>
+                        <td class="text-end"><strong>{{ datetime.now().strftime('%Y-%m-%d') }}</strong></td>
+                    </tr>
+                    <tr>
+                        <td><i class="fas fa-user-shield text-success"></i> Logged in as</td>
+                        <td class="text-end"><strong>{{ current_user.name }}</strong></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function updateTime() {
+    const now = new Date();
+    document.getElementById('currentTime').textContent = now.toLocaleTimeString();
+}
+updateTime();
+setInterval(updateTime, 1000);
+</script>
+{% endblock %}

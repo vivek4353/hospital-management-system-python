@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block title %}Patient Details - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Patient Details</h2>
+        <p class="text-muted mb-0">View complete patient information</p>
+    </div>
+    <div>
+        <a href="{{ url_for('patients') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Patient Information -->
+    <div class="col-md-4">
+        <div class="card mb-4">
+            <div class="card-body text-center">
+                <i class="fas fa-user-injured fa-4x text-primary mb-3"></i>
+                <h4>{{ patient.name }}</h4>
+                <span class="badge bg-info">{{ patient.patient_id }}</span>
+                
+                <hr>
+                
+                <div class="text-start">
+                    <p><strong><i class="fas fa-birthday-cake"></i> Age:</strong> {{ patient.age }} years</p>
+                    <p><strong><i class="fas fa-venus-mars"></i> Gender:</strong> {{ patient.gender }}</p>
+                    <p><strong><i class="fas fa-phone"></i> Contact:</strong> {{ patient.contact }}</p>
+                    <p><strong><i class="fas fa-tint"></i> Blood Group:</strong> {{ patient.blood_group }}</p>
+                    <p><strong><i class="fas fa-map-marker-alt"></i> Address:</strong> {{ patient.address }}</p>
+                    <p><strong><i class="fas fa-calendar"></i> Registered:</strong> {{ patient.created_at.strftime('%Y-%m-%d') }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Medical History -->
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-file-medical"></i> Disease / Medical Condition</h5>
+            </div>
+            <div class="card-body">
+                <p>{{ patient.disease or 'No medical conditions recorded.' }}</p>
+            </div>
+        </div>
+        
+        <!-- Appointments -->
+        <div class="card mb-4">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0"><i class="fas fa-calendar-check"></i> Appointments</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Time</th>
+                                <th>Doctor</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for appointment in appointments %}
+                            <tr>
+                                <td>{{ appointment.date }}</td>
+                                <td>{{ appointment.time }}</td>
+                                <td>{{ appointment.doctor.name }}</td>
+                                <td>{{ appointment.reason }}</td>
+                                <td>
+                                    <span class="badge bg-{% if appointment.status == 'Completed' %}success{% elif appointment.status == 'Cancelled' %}danger{% else %}warning{% endif %}">
+                                        {{ appointment.status }}
+                                    </span>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No appointments found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Bills -->
+        <div class="card">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Billing History</h5>
+            </div>
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Bill No.</th>
+                                <th>Date</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for bill in bills %}
+                            <tr>
+                                <td>{{ bill.bill_number }}</td>
+                                <td>{{ bill.created_at.strftime('%Y-%m-%d') }}</td>
+                                <td>₹{{ bill.final_amount }}</td>
+                                <td>
+                                    <span class="badge bg-{% if bill.status == 'Paid' %}success{% else %}warning{% endif %}">
+                                        {{ bill.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('bill_details', id=bill.id) }}" class="btn btn-sm btn-info">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted">No bills found</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

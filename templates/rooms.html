@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Rooms - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Room / Ward Management</h2>
+        <p class="text-muted mb-0">Manage hospital rooms and bed availability</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_room') }}" class="btn btn-primary">
+            <i class="fas fa-bed"></i> Add Room
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    {% for room in rooms %}
+    <div class="col-md-3 mb-4">
+        <div class="card">
+            <div class="card-header bg-{% if room.status == 'Available' %}success{% else %}danger{% endif %} text-white">
+                <h5 class="mb-0">{{ room.room_number }}</h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Type:</strong> {{ room.room_type }}</p>
+                <p><strong>Charges:</strong> ₹{{ room.charges }}/day</p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-{% if room.status == 'Available' %}success{% else %}danger{% endif %}">
+                        {{ room.status }}
+                    </span>
+                </p>
+                {% if room.patient_id %}
+                <p><strong>Patient:</strong> {{ room.patient.name }}</p>
+                {% endif %}
+                
+                <div class="d-flex gap-2 mt-2">
+                    <a href="{{ url_for('edit_room', id=room.id) }}" class="btn btn-sm btn-warning">
+                        <i class="fas fa-edit"></i>
+                    </a>
+                    {% if room.status == 'Available' %}
+                    <a href="{{ url_for('assign_room', id=room.id) }}" class="btn btn-sm btn-success">
+                        <i class="fas fa-user-plus"></i> Assign
+                    </a>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('delete_room', id=room.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Are you sure?')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> No rooms found. Please add rooms to the system.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <h5>Room Statistics</h5>
+        <div class="row text-center">
+            <div class="col-md-4">
+                <h3>{{ rooms|length }}</h3>
+                <p>Total Rooms</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="text-success">{{ rooms|selectattr('status', 'equalto', 'Available')|list|length }}</h3>
+                <p>Available</p>
+            </div>
+            <div class="col-md-4">
+                <h3 class="text-danger">{{ rooms|selectattr('status', 'equalto', 'Occupied')|list|length }}</h3>
+                <p>Occupied</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

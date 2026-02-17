@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Lab Reports - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Lab Reports</h2>
+        <p class="text-muted mb-0">View and manage lab test reports</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_lab_report') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Add Report
+        </a>
+        <a href="{{ url_for('lab_tests') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Tests
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Patient</th>
+                        <th>Test</th>
+                        <th>Date</th>
+                        <th>Status</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for report in reports %}
+                    <tr>
+                        <td><span class="badge bg-info">{{ report.report_id }}</span></td>
+                        <td>{{ report.patient.name }}</td>
+                        <td>{{ report.test.test_name }}</td>
+                        <td>{{ report.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <span class="badge bg-{% if report.status == 'Completed' %}success{% else %}warning{% endif %}">
+                                {{ report.status }}
+                            </span>
+                        </td>
+                        <td>{{ report.result or 'Pending' }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center text-muted py-4">
+                            <i class="fas fa-file-alt fa-3x mb-3"></i>
+                            <p>No lab reports found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

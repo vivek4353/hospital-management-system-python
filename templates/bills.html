@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Bills - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Billing Management</h2>
+        <p class="text-muted mb-0">Manage patient bills and payments</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_bill') }}" class="btn btn-primary">
+            <i class="fas fa-file-invoice-dollar"></i> Generate Bill
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Bill Number</th>
+                        <th>Patient</th>
+                        <th>Date</th>
+                        <th>Total Amount</th>
+                        <th>Discount</th>
+                        <th>GST</th>
+                        <th>Final Amount</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for bill in bills %}
+                    <tr>
+                        <td><span class="badge bg-info">{{ bill.bill_number }}</span></td>
+                        <td>{{ bill.patient.name }}</td>
+                        <td>{{ bill.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>₹{{ bill.total_amount }}</td>
+                        <td>₹{{ bill.discount }}</td>
+                        <td>₹{{ bill.gst }}</td>
+                        <td><strong>₹{{ bill.final_amount }}</strong></td>
+                        <td>
+                            <span class="badge bg-{% if bill.status == 'Paid' %}success{% else %}warning{% endif %}">
+                                {{ bill.status }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{{ url_for('bill_details', id=bill.id) }}" class="btn btn-sm btn-info" title="View">
+                                <i class="fas fa-eye"></i>
+                            </a>
+                            {% if bill.status == 'Pending' %}
+                            <a href="{{ url_for('pay_bill', id=bill.id) }}" class="btn btn-sm btn-success" title="Mark as Paid">
+                                <i class="fas fa-check"></i>
+                            </a>
+                            {% endif %}
+                            <a href="{{ url_for('print_bill', id=bill.id) }}" class="btn btn-sm btn-secondary" title="Print PDF">
+                                <i class="fas fa-print"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="9" class="text-center text-muted py-4">
+                            <i class="fas fa-file-invoice-dollar fa-3x mb-3"></i>
+                            <p>No bills found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

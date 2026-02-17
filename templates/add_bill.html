@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Generate Bill - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Generate Bill</h2>
+        <p class="text-muted mb-0">Create a new bill for patient</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_bill') }}">
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Patient *</label>
+                    <select class="form-select" name="patient_id" required>
+                        <option value="">Select Patient</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Service Charges</label>
+                    <input type="number" class="form-control" name="service_total" id="serviceTotal" value="0" onchange="calculateTotal()">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Services Description</label>
+                    <textarea class="form-control" name="services" rows="2" placeholder="List the services provided..."></textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Medicine Charges</label>
+                    <input type="number" class="form-control" name="medicine_total" id="medicineTotal" value="0" onchange="calculateTotal()">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Medicines</label>
+                    <textarea class="form-control" name="medicines" rows="2" placeholder="List medicines given..."></textarea>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Room Charges</label>
+                    <input type="number" class="form-control" name="room_charges" id="roomCharges" value="0" onchange="calculateTotal()">
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Discount</label>
+                    <input type="number" class="form-control" name="discount" id="discount" value="0" onchange="calculateTotal()">
+                </div>
+            </div>
+            
+            <div class="alert alert-info">
+                <div class="row">
+                    <div class="col-md-4">
+                        <strong>Subtotal:</strong> ₹<span id="subtotal">0</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>GST (18%):</strong> ₹<span id="gst">0</span>
+                    </div>
+                    <div class="col-md-4">
+                        <strong>Total:</strong> ₹<span id="total">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-file-invoice-dollar"></i> Generate Bill
+                </button>
+                <a href="{{ url_for('bills') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function calculateTotal() {
+    let serviceTotal = parseFloat(document.getElementById('serviceTotal').value) || 0;
+    let medicineTotal = parseFloat(document.getElementById('medicineTotal').value) || 0;
+    let roomCharges = parseFloat(document.getElementById('roomCharges').value) || 0;
+    let discount = parseFloat(document.getElementById('discount').value) || 0;
+    
+    let subtotal = serviceTotal + medicineTotal + roomCharges;
+    let afterDiscount = subtotal - discount;
+    let gst = (afterDiscount * 18) / 100;
+    let total = afterDiscount + gst;
+    
+    document.getElementById('subtotal').textContent = afterDiscount.toFixed(2);
+    document.getElementById('gst').textContent = gst.toFixed(2);
+    document.getElementById('total').textContent = total.toFixed(2);
+}
+</script>
+{% endblock %}

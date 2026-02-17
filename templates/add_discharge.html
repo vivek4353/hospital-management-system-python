@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+
+{% block title %}Discharge Patient - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Discharge Patient</h2>
+        <p class="text-muted mb-0">Generate discharge summary</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_discharge') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Patient *</label>
+                    <select class="form-select" name="patient_id" required>
+                        <option value="">Select Patient</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Bill (if paid)</label>
+                    <select class="form-select" name="bill_id">
+                        <option value="">Select Bill</option>
+                        {% for bill in bills %}
+                        <option value="{{ bill.id }}">{{ bill.bill_number }} - ₹{{ bill.final_amount }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Discharge Summary</label>
+                <textarea class="form-control" name="summary" rows="6" placeholder="Enter patient discharge summary, treatment details, and recommendations..."></textarea>
+            </div>
+            
+            <div class="alert alert-warning">
+                <i class="fas fa-exclamation-triangle"></i> 
+                <strong>Note:</strong> Discharging a patient will automatically free up their assigned room (if any).
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-user-check"></i> Discharge Patient
+                </button>
+                <a href="{{ url_for('discharge') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

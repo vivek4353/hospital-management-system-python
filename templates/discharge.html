@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block title %}Discharge - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Discharge Management</h2>
+        <p class="text-muted mb-0">Manage patient discharge and summaries</p>
+    </div>
+    <div>
+        <a href="{{ url_for('add_discharge') }}" class="btn btn-primary">
+            <i class="fas fa-user-check"></i> Discharge Patient
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Discharge ID</th>
+                        <th>Patient</th>
+                        <th>Discharge Date</th>
+                        <th>Summary</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in discharges %}
+                    <tr>
+                        <td><span class="badge bg-info">{{ d.discharge_id }}</span></td>
+                        <td>{{ d.patient.name }}</td>
+                        <td>{{ d.discharge_date.strftime('%Y-%m-%d') }}</td>
+                        <td>{{ d.summary[:50] }}...</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" class="text-center text-muted py-4">
+                            <i class="fas fa-user-check fa-3x mb-3"></i>
+                            <p>No discharges found</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

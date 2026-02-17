@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block title %}Add Lab Report - Hospital Management System{% endblock %}
+
+{% block content %}
+<div class="page-header d-flex justify-content-between align-items-center">
+    <div>
+        <h2 class="mb-1">Add Lab Report</h2>
+        <p class="text-muted mb-0">Create new lab test report</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_lab_report') }}">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Patient *</label>
+                    <select class="form-select" name="patient_id" required>
+                        <option value="">Select Patient</option>
+                        {% for patient in patients %}
+                        <option value="{{ patient.id }}">{{ patient.name }} ({{ patient.patient_id }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Test *</label>
+                    <select class="form-select" name="test_id" required>
+                        <option value="">Select Test</option>
+                        {% for test in tests %}
+                        <option value="{{ test.id }}">{{ test.test_name }} - ₹{{ test.charges }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label class="form-label">Result</label>
+                    <textarea class="form-control" name="result" rows="4" placeholder="Enter test results..."></textarea>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label class="form-label">Status *</label>
+                <select class="form-select" name="status" required>
+                    <option value="Pending">Pending</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i> Save Report
+                </button>
+                <a href="{{ url_for('lab_reports') }}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
